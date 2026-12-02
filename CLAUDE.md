@@ -9,22 +9,32 @@ API de la herramienta de reservas. Las reglas del negocio están en `../CLAUDE.m
 - NestJS 12 + TypeScript, **ESM** (imports relativos terminan en `.js`)
 - Vitest para pruebas unitarias y e2e de la API (no Jest)
 - oxlint + Prettier
-- Prisma ORM + PostgreSQL (**pendiente de instalar**)
+- Prisma ORM 7 (`prisma.config.ts`, cliente generado en `src/generated/prisma`, adaptador `@prisma/adapter-pg`) + PostgreSQL 18 local (base `patitas`, rol `patitas_app`)
+- Auth: `@nestjs/authentication` (JWT bearer, 8 h, sin refresh) + `@nestjs/authorization` (`RolPolicy`: `configurar` / `reservar`; toda ruta necesita `@Can`, `@Can.Anyone()` o `@Public()`) + `@nestjs/throttler` en el login
+- Validación con zod (`@Body({ schema })`)
 
 ## Comandos
 
 ```
 npm install
-npm run start:dev               # servidor de desarrollo (PORT, 3000 por defecto)
+npm run start:dev               # servidor de desarrollo (http://localhost:3001)
 npm run build                   # compilación
 npm run lint                    # oxlint
 npm test                        # pruebas unitarias (Vitest)
 npm run test:e2e                # pruebas e2e de la API (Vitest)
 ```
 
-Cuando se instale Prisma: `npx prisma migrate dev` y `npx prisma db seed`.
+Base de datos:
 
-- **Puerto:** Next también usa 3000 por defecto. Levantar la API con `PORT=3001` (definirlo en `.env`).
+```
+npx prisma migrate dev          # aplica/crea migraciones
+npx prisma generate             # regenera el cliente
+npx prisma db seed              # crea/actualiza los usuarios iniciales (claves SEED_* del .env)
+```
+
+Endpoints de sesión: `POST /auth/login` (público) y `GET /auth/me`.
+
+- **Puerto:** `PORT=3001` en `.env` (Next usa 3000).
 - **Telemetría:** la plantilla de Nest incluye `ObserveModule` (NestJS Observe) en `src/app.module.ts`. No envía nada mientras no exista `OBSERVE_APP_KEY`. **No vincularlo ni configurarlo sin decisión del usuario**: enviaría datos (incluidos posibles datos de pacientes) a un servicio externo.
 
 ## Reglas técnicas
