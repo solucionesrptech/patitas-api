@@ -1,0 +1,28 @@
+# dependencias
+/node_modules
+
+# compilación
+/dist
+*.tsbuildinfo
+
+# pruebas
+/coverage
+
+# variables de entorno (no subir secretos; .env.example sí se sube)
+.env
+.env.*
+!.env.example
+
+# logs
+logs
+*.log
+npm-debug.log*
+
+# sistema / editores
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# configuración local de Claude Code
+.claude/settings.local.json
