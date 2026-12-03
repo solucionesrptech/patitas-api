@@ -1,7 +1,6 @@
-import { Body, Controller, Get, HttpCode, Post, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, UnauthorizedException } from '@nestjs/common';
 import { CurrentUser, Public, TokenService } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { CredencialesService } from './credenciales.service.js';
 import { loginSchema, type Login } from './auth.schemas.js';
 import type { UsuarioSesion } from './usuario-sesion.js';
@@ -16,8 +15,7 @@ export class AuthController {
   @Public()
   @Post('login')
   @HttpCode(200)
-  @UseGuards(ThrottlerGuard)
-  @Throttle({ default: { ttl: 60_000, limit: 10 } })
+  // Límite de intentos: regla de rate limit del WAF de Vercel (docs/despliegue-vercel.md).
   async login(@Body({ schema: loginSchema }) body: Login) {
     const user = await this.credenciales.verificar(body.usuario, body.password);
     if (!user) throw new UnauthorizedException('Usuario o contraseña incorrectos');

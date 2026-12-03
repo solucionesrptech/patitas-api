@@ -10,7 +10,7 @@ API de la herramienta de reservas. Las reglas del negocio están en `../CLAUDE.m
 - Vitest para pruebas unitarias y e2e de la API (no Jest)
 - oxlint + Prettier
 - Prisma ORM 7 (`prisma.config.ts`, cliente generado en `src/generated/prisma`, adaptador `@prisma/adapter-pg`) + PostgreSQL en **Neon** (proyecto `nameless-grass-63964332`, rama `production`; vínculo en `.neon`, servicios en `neon.ts`)
-- Auth: `@nestjs/authentication` (JWT bearer, 8 h, sin refresh) + `@nestjs/authorization` (`RolPolicy`: `configurar` / `reservar`; toda ruta necesita `@Can`, `@Can.Anyone()` o `@Public()`) + `@nestjs/throttler` en el login
+- Auth: `@nestjs/authentication` (JWT bearer, 8 h, sin refresh) + `@nestjs/authorization` (`RolPolicy`: `configurar` / `reservar`; toda ruta necesita `@Can`, `@Can.Anyone()` o `@Public()`) + clave interna entre servidores (`src/comun/clave-interna.ts`); el límite de intentos del login está en el WAF de Vercel
 - Validación con zod (`@Body({ schema })`)
 
 ## Comandos
@@ -36,6 +36,8 @@ npx prisma db seed              # crea/actualiza los usuarios iniciales (claves 
 ```
 
 Endpoints de sesión: `POST /auth/login` (público) y `GET /auth/me`.
+
+Despliegue en Vercel, protección de la API (clave interna + WAF) y recuperación ante problemas: ver `docs/despliegue-vercel.md`.
 
 - **Puerto:** `PORT=3001` en `.env` (Next usa 3000).
 - **Telemetría:** la plantilla de Nest incluye `ObserveModule` (NestJS Observe) en `src/app.module.ts`. No envía nada mientras no exista `OBSERVE_APP_KEY`. **No vincularlo ni configurarlo sin decisión del usuario**: enviaría datos (incluidos posibles datos de pacientes) a un servicio externo.

@@ -29,3 +29,6 @@ npm-debug.log*
 
 /src/generated/prisma
 .neon
+
+# vínculo local con Vercel (vercel link)
+.vercel

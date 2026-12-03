@@ -1,7 +1,6 @@
-import { Module } from '@nestjs/common';
+import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
-import { ThrottlerModule } from '@nestjs/throttler';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -9,6 +8,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { CatalogosModule } from './catalogos/catalogos.module.js';
 import { JornadasModule } from './jornadas/jornadas.module.js';
 import { ReservasModule } from './reservas/reservas.module.js';
+import { claveInternaMiddleware } from './comun/clave-interna.js';
 import { ComunModule } from './comun/reloj.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
@@ -32,7 +32,6 @@ if (!jwtSecret) throw new Error('Falta JWT_SECRET en .env');
       refreshToken: false,
     }),
     AuthorizationModule.forRoot(),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     PrismaModule,
     ComunModule,
     AuthModule,
@@ -43,4 +42,10 @@ if (!jwtSecret) throw new Error('Falta JWT_SECRET en .env');
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  // Antes que guards y rutas: sin la clave interna no se llega ni al login (ver comun/clave-interna.ts).
+  // El límite de intentos del login vive en el WAF de Vercel (docs/despliegue-vercel.md).
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(claveInternaMiddleware).forRoutes('{*ruta}');
+  }
+}
