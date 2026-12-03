@@ -10,4 +10,8 @@ async function bootstrap() {
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   await app.listen(process.env.PORT ?? 3001);
 }
-await bootstrap();
+// Sin await de nivel superior: en Vercel la carga del módulo no debe quedar esperando a listen().
+bootstrap().catch((e: unknown) => {
+  console.error('No se pudo iniciar la API', e);
+  process.exit(1);
+});
