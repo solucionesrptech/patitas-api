@@ -1,5 +1,5 @@
 // Esquema de datos de Patitas Callejeras.
-// Usuarios (login), catálogos de sedes y doctores, y jornadas. Reservas se agregan después.
+// Usuarios (login), catálogos de sedes y doctores, jornadas y reservas.
 
 generator client {
   provider = "prisma-client"
@@ -49,6 +49,7 @@ model Doctor {
   jornadas      JornadaDoctor[]
   creadoEn      DateTime        @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn DateTime        @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+  reservas      Reserva[]
 
   @@map("doctores")
 }
@@ -61,6 +62,7 @@ model Jornada {
   sedeId        String          @map("sede_id") @db.Uuid
   sede          Sede            @relation(fields: [sedeId], references: [id])
   doctores      JornadaDoctor[]
+  reservas      Reserva[]
   creadoEn      DateTime        @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn DateTime        @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
@@ -78,4 +80,46 @@ model JornadaDoctor {
   @@id([jornadaId, doctorId])
   @@index([doctorId])
   @@map("jornada_doctores")
+}
+
+enum Especie {
+  PERRO
+  GATO
+}
+
+enum Sexo {
+  MACHO
+  HEMBRA
+}
+
+enum EstadoReserva {
+  ACTIVA
+  CANCELADA
+}
+
+/// Operación reservada en una hora exacta (10..21) de una jornada. Máximo 4 activas por hora.
+/// Contiene datos personales (dueño): nunca en URLs ni en logs.
+model Reserva {
+  id            String        @id @default(uuid()) @db.Uuid
+  jornadaId     String        @map("jornada_id") @db.Uuid
+  jornada       Jornada       @relation(fields: [jornadaId], references: [id])
+  hora          Int
+  doctorId      String        @map("doctor_id") @db.Uuid
+  doctor        Doctor        @relation(fields: [doctorId], references: [id])
+  nombreDueno   String        @map("nombre_dueno")
+  nombreMascota String        @map("nombre_mascota")
+  especie       Especie
+  sexo          Sexo
+  edadAnios     Int           @map("edad_anios")
+  edadMeses     Int           @map("edad_meses")
+  /// Abono en CLP, entero >= 0.
+  abono         Int
+  estado        EstadoReserva @default(ACTIVA)
+  canceladaEn   DateTime?     @map("cancelada_en") @db.Timestamptz(3)
+  creadoEn      DateTime      @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn DateTime      @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  @@index([jornadaId, hora, estado])
+  @@index([doctorId])
+  @@map("reservas")
 }

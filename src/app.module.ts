@@ -8,6 +8,8 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CatalogosModule } from './catalogos/catalogos.module.js';
 import { JornadasModule } from './jornadas/jornadas.module.js';
+import { ReservasModule } from './reservas/reservas.module.js';
+import { ComunModule } from './comun/reloj.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -32,9 +34,11 @@ if (!jwtSecret) throw new Error('Falta JWT_SECRET en .env');
     AuthorizationModule.forRoot(),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     PrismaModule,
+    ComunModule,
     AuthModule,
     CatalogosModule,
     JornadasModule,
+    ReservasModule,
   ],
   controllers: [AppController],
   providers: [AppService],

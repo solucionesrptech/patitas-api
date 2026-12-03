@@ -22,3 +22,10 @@ export function deFechaDb(fecha: Date): string {
 export function diasEntre(desde: string, hasta: string): number {
   return Math.round((aFechaDb(hasta).getTime() - aFechaDb(desde).getTime()) / 86_400_000);
 }
+
+const formatoHora = new Intl.DateTimeFormat('en-GB', { timeZone: ZONA, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+/** Hora local de Santiago (0..23). */
+export function horaSantiago(ahora: Date = new Date()): number {
+  return Number(formatoHora.format(ahora).slice(0, 2));
+}
