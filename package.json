@@ -22,6 +22,8 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
   },
   "dependencies": {
+    "@neon/config": "^1.14.14",
+    "@neon/env": "^2.1.17",
     "@nestjs/authentication": "^0.1.8",
     "@nestjs/authorization": "^0.1.4",
     "@nestjs/common": "^12.0.1",

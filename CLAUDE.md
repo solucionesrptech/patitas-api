@@ -9,7 +9,7 @@ API de la herramienta de reservas. Las reglas del negocio están en `../CLAUDE.m
 - NestJS 12 + TypeScript, **ESM** (imports relativos terminan en `.js`)
 - Vitest para pruebas unitarias y e2e de la API (no Jest)
 - oxlint + Prettier
-- Prisma ORM 7 (`prisma.config.ts`, cliente generado en `src/generated/prisma`, adaptador `@prisma/adapter-pg`) + PostgreSQL 18 local (base `patitas`, rol `patitas_app`)
+- Prisma ORM 7 (`prisma.config.ts`, cliente generado en `src/generated/prisma`, adaptador `@prisma/adapter-pg`) + PostgreSQL en **Neon** (proyecto `nameless-grass-63964332`, rama `production`; vínculo en `.neon`, servicios en `neon.ts`)
 - Auth: `@nestjs/authentication` (JWT bearer, 8 h, sin refresh) + `@nestjs/authorization` (`RolPolicy`: `configurar` / `reservar`; toda ruta necesita `@Can`, `@Can.Anyone()` o `@Public()`) + `@nestjs/throttler` en el login
 - Validación con zod (`@Body({ schema })`)
 
@@ -24,10 +24,13 @@ npm test                        # pruebas unitarias (Vitest)
 npm run test:e2e                # pruebas e2e de la API (Vitest)
 ```
 
-Base de datos:
+Base de datos (Neon):
 
 ```
-npx prisma migrate dev          # aplica/crea migraciones
+neon login                      # una vez por equipo
+neon env pull                   # escribe DATABASE_URL (pooled, app) y DATABASE_URL_UNPOOLED (directa, CLI de Prisma) en .env
+npx prisma migrate deploy       # aplica migraciones existentes
+npx prisma migrate dev          # crea migraciones nuevas (mejor en una rama de Neon: neon checkout dev-x --create)
 npx prisma generate             # regenera el cliente
 npx prisma db seed              # crea/actualiza los usuarios iniciales (claves SEED_* del .env)
 ```
