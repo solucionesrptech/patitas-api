@@ -1,5 +1,5 @@
 // Esquema de datos de Patitas Callejeras.
-// Por ahora solo usuarios (login). Sedes, doctores, jornadas y reservas se agregan después.
+// Usuarios (login), catálogos de sedes y doctores, y jornadas. Reservas se agregan después.
 
 generator client {
   provider = "prisma-client"
@@ -26,4 +26,56 @@ model Usuario {
   actualizadoEn DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
   @@map("usuarios")
+}
+
+/// Lugar donde se realiza una jornada. No se borra: se desactiva.
+model Sede {
+  id            String    @id @default(uuid()) @db.Uuid
+  nombre        String    @unique
+  direccion     String
+  activa        Boolean   @default(true)
+  jornadas      Jornada[]
+  creadoEn      DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  @@map("sedes")
+}
+
+/// Doctor que se asigna a cada reserva. No se borra: se desactiva.
+model Doctor {
+  id            String          @id @default(uuid()) @db.Uuid
+  nombre        String          @unique
+  activo        Boolean         @default(true)
+  jornadas      JornadaDoctor[]
+  creadoEn      DateTime        @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn DateTime        @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  @@map("doctores")
+}
+
+/// Día de operación: una sola por fecha, con su sede y los doctores del día.
+model Jornada {
+  id            String          @id @default(uuid()) @db.Uuid
+  /// Fecha local de Santiago (sin hora).
+  fecha         DateTime        @unique @db.Date
+  sedeId        String          @map("sede_id") @db.Uuid
+  sede          Sede            @relation(fields: [sedeId], references: [id])
+  doctores      JornadaDoctor[]
+  creadoEn      DateTime        @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn DateTime        @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  @@index([sedeId])
+  @@map("jornadas")
+}
+
+/// Doctores asignados a una jornada.
+model JornadaDoctor {
+  jornadaId String  @map("jornada_id") @db.Uuid
+  doctorId  String  @map("doctor_id") @db.Uuid
+  jornada   Jornada @relation(fields: [jornadaId], references: [id], onDelete: Cascade)
+  doctor    Doctor  @relation(fields: [doctorId], references: [id])
+
+  @@id([jornadaId, doctorId])
+  @@index([doctorId])
+  @@map("jornada_doctores")
 }

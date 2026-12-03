@@ -6,6 +6,8 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { CatalogosModule } from './catalogos/catalogos.module.js';
+import { JornadasModule } from './jornadas/jornadas.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -31,6 +33,8 @@ if (!jwtSecret) throw new Error('Falta JWT_SECRET en .env');
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     PrismaModule,
     AuthModule,
+    CatalogosModule,
+    JornadasModule,
   ],
   controllers: [AppController],
   providers: [AppService],
