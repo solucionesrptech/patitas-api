@@ -47,9 +47,10 @@ Despliegue en Vercel, protección de la API (clave interna + WAF) y recuperació
 - **Toda** regla del negocio se valida aquí, no solo en la web:
   - hora dentro de 10:00–21:00 y exacta;
   - máximo 4 reservas por hora en la jornada;
+  - máximo 30 reservas por día (`CUPO_POR_DIA` en `src/comun/reglas.ts`);
   - no reservar ni mover a una hora que ya pasó;
   - una sola jornada por fecha.
-- El control de cupo se hace **dentro de una transacción** (o con bloqueo/restricción en la base) para que dos solicitudes simultáneas no generen una 5.ª reserva.
+- El control de cupo se hace **dentro de una transacción** (o con bloqueo/restricción en la base) para que dos solicitudes simultáneas no generen una 5.ª reserva por hora ni una 31.ª por día.
 - Fechas guardadas en UTC; cálculos de "hora pasada" y de día en `America/Santiago` (considerar cambio de horario de Chile).
 - Montos como enteros (CLP), nunca decimales.
 - Roles validados en **cada endpoint** con guards: configuración (sedes, doctores, usuarios) solo `SUPERUSUARIO`.

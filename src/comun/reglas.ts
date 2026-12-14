@@ -6,6 +6,8 @@ export const HORA_MIN = 10;
 export const HORA_MAX = 21;
 /** Máximo de reservas activas por hora en una jornada. */
 export const CUPO_POR_HORA = 4;
+/** Máximo de reservas activas por día (por jornada), sumando todas las horas. */
+export const CUPO_POR_DIA = 30;
 
 /**
  * Una hora ya pasó cuando su inicio (hh:00 en Santiago) es igual o anterior a ahora.

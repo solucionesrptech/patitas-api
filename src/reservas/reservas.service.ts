@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { aFechaDb, deFechaDb } from '../comun/fechas.js';
-import { CUPO_POR_HORA, etiquetaHora, horaPasada, HORAS } from '../comun/reglas.js';
+import { CUPO_POR_DIA, CUPO_POR_HORA, etiquetaHora, horaPasada, HORAS } from '../comun/reglas.js';
 import { Reloj } from '../comun/reloj.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CrearReserva } from './reservas.schemas.js';
@@ -47,6 +47,14 @@ export class ReservasService {
       sede: jornada.sede,
       doctores: jornada.doctores.map((d) => d.doctor).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
       cupoPorHora: CUPO_POR_HORA,
+      cupoPorDia: CUPO_POR_DIA,
+      ocupadasDia: jornada.reservas.length,
+      diaCompleto: jornada.reservas.length >= CUPO_POR_DIA,
+      /** Suma de abonos (CLP, entero) de las reservas activas del día. */
+      totalAbonos: jornada.reservas.reduce((suma, r) => suma + r.abono, 0),
+      /** Cantidad de reservas activas del día por especie. */
+      perros: jornada.reservas.filter((r) => r.especie === 'PERRO').length,
+      gatos: jornada.reservas.filter((r) => r.especie === 'GATO').length,
       horas: HORAS.map((hora) => {
         const reservas = jornada.reservas.filter((r) => r.hora === hora);
         return { hora, ocupadas: reservas.length, pasada: horaPasada(fecha, hora, ahora), reservas };
@@ -68,12 +76,17 @@ export class ReservasService {
       if (!jornada) throw new BadRequestException('No hay jornada ese día');
 
       // Bloquea la jornada: las reservas simultáneas de la misma jornada se atienden de a una,
-      // así el conteo de cupo no puede quedar desactualizado (nunca una 5.ª reserva).
+      // así el conteo de cupo no puede quedar desactualizado (nunca una 5.ª reserva por hora ni una 31.ª por día).
       await tx.$queryRaw`SELECT id FROM jornadas WHERE id = ${jornada.id}::uuid FOR UPDATE`;
 
       const doctor = jornada.doctores.find((d) => d.doctor.id === doctorId)?.doctor;
       if (!doctor) throw new BadRequestException('El doctor no está asignado a esta jornada');
       if (!doctor.activo) throw new BadRequestException('El doctor está desactivado');
+
+      const ocupadasDia = await tx.reserva.count({ where: { jornadaId: jornada.id, estado: 'ACTIVA' } });
+      if (ocupadasDia >= CUPO_POR_DIA) {
+        throw new ConflictException(`El día ya tiene ${CUPO_POR_DIA} reservas (cupo diario completo)`);
+      }
 
       const ocupadas = await tx.reserva.count({ where: { jornadaId: jornada.id, hora, estado: 'ACTIVA' } });
       if (ocupadas >= CUPO_POR_HORA) {
